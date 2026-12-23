@@ -248,4 +248,5 @@ z.file('word/document.xml',new XMLSerializer().serializeToString(x));
 const data=await z.generateAsync({type:'blob',compression:'DEFLATE'}),filename=('Ho_so_'+(v.b_ten||'ben_B')+'_'+(v.thua||'')+'.docx').replace(/[\s\/\\]+/g,'_');
 if(dl)await dl.save({filename,data});else{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click()}
 $('msg').textContent='Đã tạo hồ sơ.'}catch(e){$('msg').textContent='Chưa lưu được file: '+(e.message||e.code)}};
-</script></body></html>
+</script><script>window.addEventListener('error',function(e){var d=document.getElementById('warn')||document.body;if(d){var p=document.createElement('div');p.style.cssText='background:#fee2e2;color:#991b1b;padding:8px 12px;margin:8px 0;border-radius:6px;font:13px monospace';p.textContent='JS Error: '+(e.message||e.type)+(e.lineno?':'+e.lineno:'');d.prepend(p);}});</script>
+</body></html>
