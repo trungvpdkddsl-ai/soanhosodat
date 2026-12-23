@@ -1,6 +1,6 @@
 <!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Soạn hồ sơ chuyển nhượng đất</title>
-<meta name="claude:search" content="Công cụ đọc ảnh căn cước và sổ đỏ, cho người dùng kiểm tra bên bán, bên mua, rồi tạo hồ sơ chuyển nhượng quyền sử dụng đất dạng Word.">
+<meta name="gemini:search" content="Công cụ đọc ảnh căn cước và sổ đỏ, cho người dùng kiểm tra bên bán, bên mua, rồi tạo hồ sơ chuyển nhượng quyền sử dụng đất dạng Word.">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <style>:root{--bg:#f6f5f1;--fg:#1d2420;--c:#fff;--l:#ccd3cc;--a:#17684a;--w:#a4470f;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141815;--fg:#e8ece8;--c:#1e241f;--l:#3b463d;--a:#5cc79c;--w:#f0a06a;color-scheme:dark}}
@@ -46,7 +46,7 @@ sample={limits:async()=>({images:{maxCount:3}}),json:async(prompt,{images})=>{
 const r=await fetch('/api/read',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:$('pw').value,prompt,images:await Promise.all(images.map(b64))})});
 const d=await r.json().catch(()=>({error:'Máy chủ lỗi '+r.status}));if(!r.ok)throw new Error(d.error);return d}};
 async function shrink(f){const b=await createImageBitmap(f),r=Math.min(1,1800/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*r;c.height=b.height*r;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return new Promise(ok=>c.toBlob(ok,'image/jpeg',.88))}
-$('read').onclick=async()=>{const fs=[...$('f').files],st=$('st');if(!fs.length){st.textContent='Hãy chọn ảnh trước.';return}if(!sample){st.textContent='Chức năng đọc ảnh chưa sẵn sàng. Hãy mở trang trên claude.ai và thử lại, hoặc nhập tay.';return}
+$('read').onclick=async()=>{const fs=[...$('f').files],st=$('st');if(!fs.length){st.textContent='Hãy chọn ảnh trước.';return}if(!sample){st.textContent='Chức năng đọc ảnh chưa sẵn sàng. Kiểm tra GEMINI_API_KEY và APP_PASSWORD trên Vercel rồi thử lại, hoặc nhập tay.';return}
 $('read').disabled=true;
 try{const lim=(await sample.limits()).images;if(!lim){st.textContent='Tài khoản này chưa hỗ trợ đọc ảnh. Vui lòng nhập tay.';return}
 const n=lim.maxCount||lim.max||4;const keys=G.flatMap(g=>g[1].map(f=>f[0]));const found={};people=[];
