@@ -9,8 +9,22 @@
 section{background:var(--c);border:1px solid var(--l);border-radius:10px;padding:14px;margin:12px 0}h1{font-size:21px}h2{font-size:16px;margin:0 0 10px;color:var(--a)}
 .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}label{font-size:12px;display:block}
 input,select,textarea{width:100%;font:inherit;padding:7px;border:1px solid var(--l);border-radius:6px;background:var(--bg);color:var(--fg)}input[type=checkbox]{width:auto}
-button{font:600 15px system-ui;padding:10px 16px;border:0;border-radius:8px;background:var(--a);color:var(--bg);cursor:pointer}button:disabled{opacity:.45}.w{color:var(--w);white-space:pre-line}</style></head><body><main>
+button{font:600 15px system-ui;padding:10px 16px;border:0;border-radius:8px;background:var(--a);color:var(--bg);cursor:pointer}button:disabled{opacity:.45}.w{color:var(--w);white-space:pre-line}
+.doc-tabs{display:flex;gap:8px;margin:12px 0 16px;flex-wrap:wrap}
+.doc-tab{padding:9px 16px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;border-radius:8px;cursor:pointer;font-weight:600;font-size:14px}
+.doc-tab.active{background:#0f5132;color:#fff;border-color:#0f5132}
+.doc-tab-note{font-size:12.5px;color:#475569;margin:-8px 0 14px}
+
+</style></head><body><main>
 <h1>Soạn hồ sơ chuyển nhượng quyền sử dụng đất</h1>
+
+<div class="doc-tabs" id="docTabs" role="tablist">
+  <button type="button" class="doc-tab active" data-tab="transfer" role="tab" aria-selected="true">Chuyển nhượng</button>
+  <button type="button" class="doc-tab" data-tab="gift" role="tab" aria-selected="false">Tặng cho</button>
+  <button type="button" class="doc-tab" data-tab="inheritance" role="tab" aria-selected="false">Thừa kế</button>
+</div>
+<div class="doc-tab-note" id="docTabNote">Hồ sơ hiện tại: <b>Chuyển nhượng</b> (mẫu gốc đầy đủ — có thể tùy biến riêng cho Tặng cho &amp; Thừa kế).</div>
+
 <section><h2>1. Tải ảnh</h2><p>Ảnh CCCD (2 mặt) của bên bán, bên mua, vợ/chồng; các trang sổ đỏ; bản vẽ tách thửa.</p>
 <label>Mật khẩu sử dụng <input type="password" id="pw" autocomplete="current-password"></label><br><input type="file" id="f" accept="image/*" multiple><p><button id="read">Đọc thông tin từ ảnh</button></p><div id="st" role="status"></div></section>
 <section><h2>2. Xác nhận các bên</h2><p>Chọn người đọc được từ ảnh cho từng vai trò, rồi kiểm tra lại.</p><div id="people"></div></section>
@@ -32,6 +46,85 @@ const SIGN_FIELDS=[
   ['ngay_ky','Ngày ký (dd)'],['thang_ky','Tháng ký (mm)'],['nam_ky','Năm ký (yyyy)'],
   ['noi_ky','Nơi ký',1]
 ];
+
+const DOC_TABS={
+  transfer:{label:'Chuyển nhượng',title:'Soạn hồ sơ chuyển nhượng quyền sử dụng đất',docName:'HỢP ĐỒNG CHUYỂN NHƯỢNG QUYỀN SỬ DỤNG ĐẤT',prefix:'Ho_so_Chuyen_nhuong_'},
+  gift:{label:'Tặng cho',title:'Soạn hồ sơ tặng cho quyền sử dụng đất',docName:'HỢP ĐỒNG TẶNG CHO QUYỀN SỬ DỤNG ĐẤT',prefix:'Ho_so_Tang_cho_'},
+  inheritance:{label:'Thừa kế',title:'Soạn hồ sơ thừa kế quyền sử dụng đất',docName:'VĂN BẢN KHAI NHẬN / PHÂN CHIA DI SẢN THỪA KẾ',prefix:'Ho_so_Thua_ke_'}
+};
+let activeTab='transfer';
+const tabSnapshots={
+  transfer:{roleLists:null,fields:{},vn2000:'vn2000',camKet:null},
+  gift:{roleLists:null,fields:{},vn2000:'vn2000',camKet:null},
+  inheritance:{roleLists:null,fields:{},vn2000:'vn2000',camKet:null}
+};
+function captureTabState(tab){
+  const snap=tabSnapshots[tab];
+  if(!snap)return;
+  snap.roleLists=JSON.parse(JSON.stringify(roleLists));
+  const f={};
+  document.querySelectorAll('input[id],textarea[id],select[id]').forEach(el=>{
+    if(el.id==='pw'||el.id==='f'||el.id==='ok')return;
+    f[el.id]=el.type==='checkbox'?el.checked:el.value;
+  });
+  snap.fields=f;
+  const r=document.querySelector('input[name="vn2000_mode"]:checked');
+  snap.vn2000=r?r.value:'vn2000';
+  if(window.__camKetState)snap.camKet=JSON.parse(JSON.stringify(window.__camKetState));
+}
+function applyTabState(tab){
+  const snap=tabSnapshots[tab];
+  const cfg=DOC_TABS[tab]||DOC_TABS.transfer;
+  const h1=document.querySelector('h1');
+  if(h1)h1.textContent=cfg.title;
+  const note=$('docTabNote');
+  if(note)note.innerHTML=`Hồ sơ hiện tại: <b>${cfg.label}</b> (đã tách bộ nhớ &amp; cấu hình riêng để tùy biến dần).`;
+  if(snap&&snap.roleLists){
+    roleLists=JSON.parse(JSON.stringify(snap.roleLists));
+  }else{
+    roleLists={a:[{}],b:[{}]};
+  }
+  renderPeople();
+  renderLandAndSign();
+  if(snap&&snap.camKet){
+    window.__camKetState=JSON.parse(JSON.stringify(snap.camKet));
+  }
+  if(snap&&snap.fields){
+    for(const[k,val]of Object.entries(snap.fields)){
+      const el=$(k);
+      if(!el)continue;
+      if(el.type==='checkbox')el.checked=Boolean(val);
+      else el.value=val;
+    }
+  }
+  if(snap&&snap.vn2000){
+    const r=document.querySelector(`input[name="vn2000_mode"][value="${snap.vn2000}"]`);
+    if(r)r.checked=true;
+  }
+  const chkCam=$('has_cam_ket'),camBox=$('cam_ket_box');
+  if(chkCam&&camBox)camBox.style.display=chkCam.checked?'block':'none';
+  if($('ok'))$('ok').checked=false;
+  if(typeof check==='function')check();
+}
+function initDocTabs(){
+  const bar=$('docTabs');
+  if(!bar)return;
+  bar.querySelectorAll('.doc-tab').forEach(btn=>{
+    btn.onclick=()=>{
+      const next=btn.dataset.tab;
+      if(!next||next===activeTab)return;
+      captureTabState(activeTab);
+      activeTab=next;
+      bar.querySelectorAll('.doc-tab').forEach(b=>{
+        const on=b.dataset.tab===activeTab;
+        b.classList.toggle('active',on);
+        b.setAttribute('aria-selected',on?'true':'false');
+      });
+      applyTabState(activeTab);
+    };
+  });
+}
+
 let people=[];
 let roleLists={a:[{}],b:[{}]};
 
@@ -230,7 +323,7 @@ function renderLandAndSign(){
   camBox.append(cg);sCam.append(camBox);root.append(sCam);
 
 }
-renderPeople();renderLandAndSign();
+renderPeople();renderLandAndSign();initDocTabs();
 function options(){renderPeople()}
 const num=v=>parseFloat(String(v).replace(',','.'))||0, val=i=>$(i)?$(i).value.trim():'';
 const D=['không','một','hai','ba','bốn','năm','sáu','bảy','tám','chín'];
@@ -325,7 +418,7 @@ for(const t of[...x.getElementsByTagNameNS(W,'t')]){const o=t.textContent;if(!o.
 if(/^\{\{(ghi_chu|bien_dong1|vn2000_note)\}\}$/.test(o)&&!v[o.slice(2,-2)]){par.remove();continue}
 t.textContent=o.replace(/\{\{(\w+)\}\}/g,(_,k)=>v[k]||'..........')}
 z.file('word/document.xml',new XMLSerializer().serializeToString(x));
-const data=await z.generateAsync({type:'blob',compression:'DEFLATE'}),filename=('Ho_so_'+(v.b_ten||'ben_B')+'_'+(v.thua||'')+'.docx').replace(/[\s\/\\]+/g,'_');
+const data=await z.generateAsync({type:'blob',compression:'DEFLATE'}),filename=((DOC_TABS[activeTab]&&DOC_TABS[activeTab].prefix)||'Ho_so_')+(v.b_ten||'ben_B')+'_'+(v.thua||'')+'.docx'.replace(/[\s\/\\]+/g,'_');
 if(dl)await dl.save({filename,data});else{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click()}
 $('msg').textContent='Đã tạo hồ sơ.'}catch(e){$('msg').textContent='Chưa lưu được file: '+(e.message||e.code)}};
 </script><script>window.addEventListener('error',function(e){var d=document.getElementById('warn')||document.body;if(d){var p=document.createElement('div');p.style.cssText='background:#fee2e2;color:#991b1b;padding:8px 12px;margin:8px 0;border-radius:6px;font:13px monospace';p.textContent='JS Error: '+(e.message||e.type)+(e.lineno?':'+e.lineno:'');d.prepend(p);}});</script>
