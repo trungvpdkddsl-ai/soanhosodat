@@ -18,7 +18,7 @@ module.exports = async (req, res) => {
     return fail(400, 'Dữ liệu gửi lên không hợp lệ');
   }
 
-  const model = GEMINI_MODEL || 'gemini-3.5-flash-lite';
+  const model = GEMINI_MODEL || 'gemini-2.5-flash';
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
 
   const parts = [

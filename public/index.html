@@ -83,6 +83,8 @@ textarea{min-height:70px;resize:vertical}
 <section><h2>4. Xác nhận và soạn</h2><div id="warn" class="warn-box"></div><label class="confirm-row"><input type="checkbox" id="ok"><span>Tôi đã kiểm tra đúng bên bán, bên mua và mọi thông tin với giấy tờ gốc.</span></label><div class="actions"><button id="make" class="btn" disabled>Tạo hồ sơ Word</button><span id="msg" class="msg" role="status"></span></div></section>
 </main>
 <script>
+const $dom = id => document.getElementById(id);
+
 
 const DOC_TYPES=['CCCD','Căn cước'];
 const ISSUE_PLACES=[
@@ -162,11 +164,11 @@ function createDateField(id,labelText){
     const prefix=id.endsWith('_nc')?id.slice(0,-3):'';
     if(prefix&&parseDMY(hidden.value)){
       const auto=autoDocAndPlace(hidden.value);
-      const docEl=$(prefix+'_loai_giay'),noiEl=$(prefix+'_noi');
+      const docEl=$dom(prefix+'_loai_giay'),noiEl=$dom(prefix+'_noi');
       if(docEl&&!docEl.value&&auto.loai_giay)docEl.value=auto.loai_giay;
       if(noiEl&&!noiEl.value&&auto.noi)noiEl.value=auto.noi;
     }
-    $('ok').checked=false;check();
+    $dom('ok').checked=false;check();
   };
   dd.addEventListener('input',()=>{dd.value=dd.value.replace(/\D/g,'');if(dd.value.length===2)mm.focus();syncHidden();});
   mm.addEventListener('input',()=>{mm.value=mm.value.replace(/\D/g,'');if(mm.value.length===2)yyyy.focus();syncHidden();});
@@ -205,7 +207,7 @@ function createDateField(id,labelText){
   return wrap;
 }
 function setFieldValue(id,val){
-  const el=$(id);if(!el)return;
+  const el=$dom(id);if(!el)return;
   if(el._setDMY){el._setDMY(val);return;}
   if(id.endsWith('_loai_giay')){
     const s=String(val||'').trim().toLowerCase();
@@ -246,31 +248,31 @@ for(const[k,l]of Object.entries(ROLES)){
     PF.forEach(([f])=>setFieldValue(k+'_'+f,p[f]||''));
     if(p.nc&&(!p.loai_giay||!p.noi)){
       const auto=autoDocAndPlace(p.nc);
-      if(!$(k+'_loai_giay').value&&auto.loai_giay)$(k+'_loai_giay').value=auto.loai_giay;
-      if(!$(k+'_noi').value&&auto.noi)$(k+'_noi').value=auto.noi;
+      if(!$dom(k+'_loai_giay').value&&auto.loai_giay)$dom(k+'_loai_giay').value=auto.loai_giay;
+      if(!$dom(k+'_noi').value&&auto.noi)$dom(k+'_noi').value=auto.noi;
     }
     check();
   };
   head.append(title,s);
   const g=document.createElement('div');g.className='g';
   PF.forEach(([f,n])=>g.append(field(k+'_'+f,n)));
-  card.append(head,g);$('people').append(card);
+  card.append(head,g);$dom('people').append(card);
 }
 for(const[t,fs]of G){
   const sec=document.createElement('section');
   const h2=document.createElement('h2');h2.textContent=t;sec.append(h2);
   const g=document.createElement('div');g.className='g';
   fs.forEach(f=>g.append(field(...f)));
-  sec.append(g);$('land').append(sec);
+  sec.append(g);$dom('land').append(sec);
 }
 function options(){
   for(const k in ROLES){
-    const s=$('sel_'+k);
+    const s=$dom('sel_'+k);
     s.replaceChildren(new Option('— chọn người / nhập tay —',''),...people.map((p,i)=>new Option((p.ten||'?')+' · '+(p.cccd||''),i)));
   }
 }
 options();
-const num=v=>parseFloat(String(v).replace(',','.'))||0, val=i=>$(i)?$(i).value.trim():'';
+const num=v=>parseFloat(String(v).replace(',','.'))||0, val=i=>$dom(i)?$dom(i).value.trim():'';
 const D=['không','một','hai','ba','bốn','năm','sáu','bảy','tám','chín'];
 function three(n,full){const h=n/100|0,t=n%100/10|0,u=n%10;let r=[];if(h||full)r.push(D[h],'trăm');if(t>1)r.push(D[t],'mươi');else if(t==1)r.push('mười');else if(u&&(h||full))r.push('linh');if(u)r.push(u==1&&t>1?'mốt':u==5&&t?'lăm':D[u]);return r.join(' ')}
 function words(n){if(!n)return'không';const U=['','nghìn','triệu','tỷ'],g=[];while(n){g.push(n%1000);n=Math.floor(n/1000)}let r=[];for(let i=g.length-1;i>=0;i--)if(g[i])r.push(three(g[i],i<g.length-1),U[i]||'');return r.join(' ').replace(/\s+/g,' ').trim()}
@@ -289,20 +291,20 @@ function check(){
   if(val('ngay_cap')&&!parseDMY(val('ngay_cap')))w.push('Ngày cấp GCN sai định dạng dd/mm/yyyy.');
   if(val('dt')&&Math.abs(num(val('ont'))+num(val('cln'))-num(val('dt')))>.05)w.push('Đất ở + đất cây lâu năm không bằng diện tích thửa chuyển nhượng.');
   if(num(val('dt'))>num(val('dt_goc'))&&val('dt_goc'))w.push('Diện tích chuyển nhượng lớn hơn thửa gốc.');
-  for(const i of['so_ph','thua','dt','gia','dc_dat'])if(!val(i))w.push('Chưa có: '+($(i)?.parentNode?.querySelector('.field-label')?.textContent||i));
-  $('warn').textContent=w.join('\n');$('make').disabled=!$('ok').checked;
+  for(const i of['so_ph','thua','dt','gia','dc_dat'])if(!val(i))w.push('Chưa có: '+($dom(i)?.parentNode?.querySelector('.field-label')?.textContent||i));
+  $dom('warn').textContent=w.join('\n');$dom('make').disabled=!$dom('ok').checked;
 }
-document.addEventListener('input',e=>{if(e.target.id!='ok'&&e.target.type!='file'&&e.target.id!='pw'&&!e.target.classList.contains('dmy-part'))$('ok').checked=false;check()});
-document.addEventListener('change',e=>{if(e.target.tagName==='SELECT'){$('ok').checked=false;check()}});
+document.addEventListener('input',e=>{if(e.target.id!='ok'&&e.target.type!='file'&&e.target.id!='pw'&&!e.target.classList.contains('dmy-part'))$dom('ok').checked=false;check()});
+document.addEventListener('change',e=>{if(e.target.tagName==='SELECT'){$dom('ok').checked=false;check()}});
 check();
 let sample=null,dl=null;
 const b64=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]);r.onerror=no;r.readAsDataURL(b)});
 sample={limits:async()=>({images:{maxCount:3}}),json:async(prompt,{images})=>{
-const r=await fetch('/api/read',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:$('pw').value,prompt,images:await Promise.all(images.map(b64))})});
+const r=await fetch('/api/read',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({password:$dom('pw').value,prompt,images:await Promise.all(images.map(b64))})});
 const d=await r.json().catch(()=>({error:'Máy chủ lỗi '+r.status}));if(!r.ok)throw new Error(d.error);return d}};
 async function shrink(f){const b=await createImageBitmap(f),r=Math.min(1,1800/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*r;c.height=b.height*r;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return new Promise(ok=>c.toBlob(ok,'image/jpeg',.88))}
-$('read').onclick=async()=>{const fs=[...$('f').files],st=$('st');if(!fs.length){st.textContent='Hãy chọn ảnh trước.';return}
-$('read').disabled=true;
+$dom('read').onclick=async()=>{const fs=[...$('f').files],st=$dom('st');if(!fs.length){st.textContent='Hãy chọn ảnh trước.';return}
+$dom('read').disabled=true;
 try{const lim=(await sample.limits()).images;const n=lim.maxCount||lim.max||4;const keys=G.flatMap(g=>g[1].map(f=>f[0]));const found={};people=[];
 for(let i=0;i<fs.length;i+=n){st.textContent=`Đang đọc ảnh ${i+1}–${Math.min(i+n,fs.length)}/${fs.length}…`;
 const imgs=await Promise.all(fs.slice(i,i+n).map(shrink));
@@ -310,10 +312,10 @@ const r=await sample.json(`Đọc ảnh giấy tờ Việt Nam. Chỉ ghi điề
 for(const p of r.people||[]){const o=people.find(q=>(p.cccd&&q.cccd==p.cccd)||(p.ten&&q.ten==p.ten));if(o){for(const k in p)o[k]=o[k]||p[k]}else people.push(p)}
 for(const k in r.land||{})found[k]=found[k]||r.land[k]}
 options();for(const k in found)if(found[k])setFieldValue(k,found[k]);
-st.textContent=`Đã đọc ${people.length} người. Hãy chọn vai trò ở mục 2 và đối chiếu từng ô với giấy tờ.`;$('ok').checked=false;check()}
-catch(e){st.textContent='Không đọc được: '+(e.message||e.code)+'. Thử lại với ít ảnh, rõ nét hơn.'}finally{$('read').disabled=false}};
-$('ok').onchange=check;
-$('make').onclick=async()=>{try{
+st.textContent=`Đã đọc ${people.length} người. Hãy chọn vai trò ở mục 2 và đối chiếu từng ô với giấy tờ.`;$dom('ok').checked=false;check()}
+catch(e){st.textContent='Không đọc được: '+(e.message||e.code)+'. Thử lại với ít ảnh, rõ nét hơn.'}finally{$dom('read').disabled=false}};
+$dom('ok').onchange=check;
+$dom('make').onclick=async()=>{try{
 const v={};
 document.querySelectorAll('input[id],select[id],textarea[id]').forEach(e=>{if(!e.id.startsWith('sel_'))v[e.id]=e.value.trim()});
 for(const k in ROLES){v[k+'_ong']=(v[k+'_gioi']||'Ông').toLowerCase();v[k+'_Ong']=cap(v[k+'_ong']);v[k+'_nam']=(v[k+'_ns']||'').slice(-4)}
@@ -333,6 +335,6 @@ t.textContent=o.replace(/\{\{(\w+)\}\}/g,(_,k)=>v[k]||'..........')}
 z.file('word/document.xml',new XMLSerializer().serializeToString(x));
 const data=await z.generateAsync({type:'blob',compression:'DEFLATE'}),filename=('Ho_so_'+(v.b_ten||'ben_B')+'_'+(v.thua||'')+'.docx').replace(/[\s\/\\]+/g,'_');
 if(dl)await dl.save({filename,data});else{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click()}
-$('msg').textContent='Đã tạo hồ sơ.'}catch(e){$('msg').textContent='Chưa lưu được file: '+(e.message||e.code)}};
+$dom('msg').textContent='Đã tạo hồ sơ.'}catch(e){$dom('msg').textContent='Chưa lưu được file: '+(e.message||e.code)}};
 
 </script></body></html>
