@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HS - Đọc CCCD / Căn cước & GCN · Xuất Word (.docx)</title>
+  <style>
+    :root {
+      --bg: #f4f7f6;
+      --card: #ffffff;
+      --border: #d7e0dc;
+      --text: #1b2823;
+      --muted: #5c6d66;
+      --primary: #0f5c43;
+      --primary-hover: #0b4633;
+      --primary-soft: #e6f2ed;
+      --danger: #b42318;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .header-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .badge {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 14px;
+    }
+    .subtitle {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    main {
+      max-width: 1040px;
+      margin: 24px auto 64px;
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+    }
+    .card h2 {
+      margin: 0 0 4px;
+      font-size: 16px;
+      color: var(--primary);
+      letter-spacing: 0.2px;
+    }
+    .desc {
+      margin: 0 0 14px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 760px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      color: var(--text);
+      background: #fff;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid rgba(15, 92, 67, 0.22);
+      border-color: var(--primary);
+    }
+    textarea { min-height: 76px; resize: vertical; }
+
+    .upload-box {
+      margin-top: 12px;
+      border: 1px dashed #8fa89e;
+      background: #f9fbfa;
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      justify-content: space-between;
+    }
+    .file-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-primary:disabled {
+      background: #9bb5ac;
+      cursor: not-allowed;
+    }
+    .btn-soft {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+    .btn-danger {
+      background: #fef3f2;
+      color: var(--danger);
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
+    .file-list {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .chip {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+    }
+
+    .party-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: #fcfdfd;
+    }
+    .party-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .party-title {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .check-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+    }
+    .check-row label { margin: 0; font-size: 14px; font-weight: 500; }
+
+    .status {
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .status.error { color: var(--danger); font-weight: 600; }
+    .status.ok { color: var(--primary); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="badge">HS</div>
+      <div class="subtitle">Đọc CCCD / Căn cước &amp; GCN · Chuẩn hóa ngày dd/mm/yyyy · Xuất Word (.docx)</div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. TẢI ẢNH -->
+    <section class="card" id="step-1">
+      <h2>1. TẢI ẢNH</h2>
+      <p class="desc">Ảnh CCCD / Căn cước (2 mặt) của bên bán, bên mua, vợ/chồng; các trang sổ đỏ; bản vẽ tách thửa.</p>
+
+      <div class="grid-2">
+        <div>
+          <label for="accessPassword">Mật khẩu sử dụng</label>
+          <input id="accessPassword" type="password" placeholder="Nhập mật khẩu truy cập" autocomplete="off" />
+        </div>
+        <div>
+          <label for="ocrEndpoint">API/Webhook OCR (tùy chọn - để trống sẽ tạo khung nhập thủ công)</label>
+          <input id="ocrEndpoint" type="url" placeholder="https://..." />
+        </div>
+      </div>
+
+      <div class="upload-box">
+        <div class="file-row">
+          <input id="fileInput" type="file" accept="image/*,.pdf" multiple />
+        </div>
+        <button class="btn-primary" id="btnOcr" type="button">Đọc thông tin từ ảnh</button>
+      </div>
+
+      <div class="file-list" id="fileList"></div>
+      <div class="status" id="statusMsg"></div>
+    </section>
+
+    <!-- 2. XÁC NHẬN CÁC BÊN -->
+    <section class="card" id="step-2">
+      <h2>2. XÁC NHẬN CÁC BÊN</h2>
+      <p class="desc">Chọn người đọc được từ ảnh cho từng vai trò, sau đó đối chiếu lại toàn bộ thông tin.</p>
+
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+        <button class="btn-soft" type="button" data-add-party="Bên bán">+ Thêm Bên bán</button>
+        <button class="btn-soft" type="button" data-add-party="Bên mua">+ Thêm Bên mua</button>
+        <button class="btn-soft" type="button" data-add-party="Vợ/Chồng bên bán">+ Thêm Vợ/Chồng bên bán</button>
+        <button class="btn-soft" type="button" data-add-party="Vợ/Chồng bên mua">+ Thêm Vợ/Chồng bên mua</button>
+      </div>
+
+      <div id="partiesContainer"></div>
+    </section>
+
+    <!-- 3. THÔNG TIN THỬA ĐẤT & GIAO DỊCH -->
+    <section class="card" id="step-3">
+      <h2>3. THÔNG TIN THỬA ĐẤT &amp; GIAO DỊCH</h2>
+      <p class="desc">Kiểm tra hoặc nhập tay số tờ, số thửa, diện tích, GCN và giá trị chuyển nhượng.</p>
+
+      <div class="grid-3">
+        <div>
+          <label for="landSheet">Tờ bản đồ số</label>
+          <input id="landSheet" type="text" placeholder="VD: 12" />
+        </div>
+        <div>
+          <label for="landParcel">Thửa đất số</label>
+          <input id="landParcel" type="text" placeholder="VD: 45" />
+        </div>
+        <div>
+          <label for="landArea">Diện tích (m²)</label>
+          <input id="landArea" type="text" placeholder="VD: 120,5" />
+        </div>
+        <div>
+          <label for="landPurpose">Mục đích sử dụng</label>
+          <input id="landPurpose" type="text" placeholder="VD: Đất ở tại nông thôn (ONT)" />
+        </div>
+        <div>
+          <label for="gcnNumber">Số phát hành GCN (Số seri)</label>
+          <input id="gcnNumber" type="text" placeholder="VD: DI 123456" />
+        </div>
+        <div>
+          <label for="gcnDate">Ngày cấp GCN (dd/mm/yyyy)</label>
+          <input id="gcnDate" type="text" placeholder="dd/mm/yyyy" data-date-norm />
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top:12px;">
+        <div>
+          <label for="landAddress">Địa chỉ thửa đất</label>
+          <input id="landAddress" type="text" placeholder="Thôn/Xã/Phường, Quận/Huyện, Tỉnh/TP" />
+        </div>
+        <div>
+          <label for="txPrice">Giá chuyển nhượng / Hợp đồng</label>
+          <input id="txPrice" type="text" placeholder="VD: 1.500.000.000 VNĐ" />
+        </div>
+      </div>
+
+      <div style="margin-top:12px;">
+        <label for="txNote">Ghi chú / Thỏa thuận bổ sung</label>
+        <textarea id="txNote" placeholder="Tài sản gắn liền với đất, tình trạng thế chấp, thời hạn giao hồ sơ..."></textarea>
+      </div>
+    </section>
+
+    <!-- 4. XÁC NHẬN VÀ SOẠN -->
+    <section class="card" id="step-4">
+      <h2>4. XÁC NHẬN VÀ SOẠN</h2>
+      <div class="check-row">
+        <input id="confirmCheck" type="checkbox" />
+        <label for="confirmCheck">Tôi đã kiểm tra đúng bên bán, bên mua và mọi thông tin với giấy tờ gốc.</label>
+      </div>
+      <button class="btn-primary" id="btnExport" type="button" disabled>Tạo hồ sơ Word</button>
+      <div class="status" id="exportMsg"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const state = {
+        files: [],
+        parties: [
+          { id: uid(), role: "Bên bán", fullName: "", dob: "", idNumber: "", issueDate: "", issuePlace: "", address: "" },
+          { id: uid(), role: "Bên mua", fullName: "", dob: "", idNumber: "", issueDate: "", issuePlace: "", address: "" }
+        ]
+      };
+
+      const $ = (sel) => document.querySelector(sel);
+      const partiesContainer = $("#partiesContainer");
+      const fileInput = $("#fileInput");
+      const fileList = $("#fileList");
+      const statusMsg = $("#statusMsg");
+      const confirmCheck = $("#confirmCheck");
+      const btnExport = $("#btnExport");
+      const exportMsg = $("#exportMsg");
+
+      function uid() {
+        return "p_" + Math.random().toString(36).slice(2, 9);
+      }
+
+      function normalizeDate(val) {
+        const digits = (val || "").replace(/[^\d]/g, "");
+        if (digits.length === 8) {
+          return `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4, 8)}`;
+        }
+        return (val || "").trim();
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function escapeXml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&apos;");
+      }
+
+      function setStatus(el, text, type = "") {
+        el.textContent = text;
+        el.className = "status" + (type ? " " + type : "");
+      }
+
+      function renderFiles() {
+        if (!state.files.length) {
+          fileList.innerHTML = "";
+          return;
+        }
+        fileList.innerHTML = state.files
+          .map((f) => `<span class="chip">${escapeHtml(f.name)} (${Math.max(1, Math.round(f.size / 1024))} KB)</span>`)
+          .join("");
+      }
+
+      function renderParties() {
+        partiesContainer.innerHTML = state.parties
+          .map((p, idx) => `
+            <div class="party-box" data-id="${p.id}">
+              <div class="party-head">
+                <div class="party-title">${idx + 1}. ${escapeHtml(p.role)}</div>
+                ${state.parties.length > 1 ? `<button type="button" class="btn-danger" data-remove="${p.id}">Xóa</button>` : ""}
+              </div>
+              <div class="grid-3">
+                <div>
+                  <label>Vai trò</label>
+                  <select data-field="role">
+                    ${["Bên bán", "Bên mua", "Vợ/Chồng bên bán", "Vợ/Chồng bên mua", "Người đồng sở hữu"]
+                      .map((r) => `<option value="${r}" ${p.role === r ? "selected" : ""}>${r}</option>`)
+                      .join("")}
+                  </select>
+                </div>
+                <div>
+                  <label>Họ và tên</label>
+                  <input type="text" data-field="fullName" value="${escapeHtml(p.fullName)}" placeholder="NGUYỄN VĂN A" />
+                </div>
+                <div>
+                  <label>Ngày sinh (dd/mm/yyyy)</label>
+                  <input type="text" data-field="dob" value="${escapeHtml(p.dob)}" placeholder="dd/mm/yyyy" data-date-norm />
+                </div>
+                <div>
+                  <label>Số CCCD / CMND</label>
+                  <input type="text" data-field="idNumber" value="${escapeHtml(p.idNumber)}" placeholder="012345678901" />
+                </div>
+                <div>
+                  <label>Ngày cấp (dd/mm/yyyy)</label>
+                  <input type="text" data-field="issueDate" value="${escapeHtml(p.issueDate)}" placeholder="dd/mm/yyyy" data-date-norm />
+                </div>
+                <div>
+                  <label>Nơi cấp</label>
+                  <input type="text" data-field="issuePlace" value="${escapeHtml(p.issuePlace)}" placeholder="Cục CSQLHC về TTXH" />
+                </div>
+              </div>
+              <div style="margin-top:10px;">
+                <label>Nơi thường trú</label>
+                <input type="text" data-field="address" value="${escapeHtml(p.address)}" placeholder="Thôn/Xã, Huyện/Quận, Tỉnh/TP" />
+              </div>
+            </div>
+          `)
+          .join("");
+      }
+
+      document.querySelectorAll("[data-add-party]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.parties.push({
+            id: uid(),
+            role: btn.getAttribute("data-add-party"),
+            fullName: "",
+            dob: "",
+            idNumber: "",
+            issueDate: "",
+            issuePlace: "",
+            address: ""
+          });
+          renderParties();
+        });
+      });
+
+      partiesContainer.addEventListener("click", (e) => {
+        const removeId = e.target?.dataset?.remove;
+        if (!removeId) return;
+        state.parties = state.parties.filter((p) => p.id !== removeId);
+        renderParties();
+      });
+
+      partiesContainer.addEventListener("input", (e) => {
+        const box = e.target.closest(".party-box");
+        const field = e.target?.dataset?.field;
+        if (!box || !field) return;
+        const party = state.parties.find((p) => p.id === box.dataset.id);
+        if (party) party[field] = e.target.value;
+      });
+
+      partiesContainer.addEventListener("change", (e) => {
+        const box = e.target.closest(".party-box");
+        const field = e.target?.dataset?.field;
+        if (!box || !field) return;
+        const party = state.parties.find((p) => p.id === box.dataset.id);
+        if (party) party[field] = e.target.value;
+      });
+
+      document.addEventListener("blur", (e) => {
+        if (!e.target?.matches("[data-date-norm]")) return;
+        const norm = normalizeDate(e.target.value);
+        e.target.value = norm;
+        const box = e.target.closest(".party-box");
+        const field = e.target?.dataset?.field;
+        if (box && field) {
+          const party = state.parties.find((p) => p.id === box.dataset.id);
+          if (party) party[field] = norm;
+        }
+      }, true);
+
+      fileInput.addEventListener("change", () => {
+        state.files = Array.from(fileInput.files || []);
+        renderFiles();
+        setStatus(statusMsg, state.files.length ? `Đã chọn ${state.files.length} tệp.` : "");
+      });
+
+      $("#btnOcr").addEventListener("click", async () => {
+        const pwd = $("#accessPassword").value.trim();
+        const endpoint = $("#ocrEndpoint").value.trim();
+
+        if (!state.files.length) {
+          setStatus(statusMsg, "Vui lòng chọn ít nhất 1 ảnh CCCD hoặc GCN.", "error");
+          return;
+        }
+
+        if (!endpoint) {
+          setStatus(
+            statusMsg,
+            "Chưa cấu hình API/Webhook OCR. Bạn vẫn có thể nhập trực tiếp các bên ở mục 2 và thửa đất ở mục 3.",
+            "ok"
+          );
+          return;
+        }
+
+        try {
+          setStatus(statusMsg, "Đang gửi ảnh để đọc thông tin...");
+          const formData = new FormData();
+          if (pwd) formData.append("password", pwd);
+          state.files.forEach((f) => formData.append("files", f));
+
+          const res = await fetch(endpoint, { method: "POST", body: formData });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const data = await res.json();
+
+          if (Array.isArray(data.parties) && data.parties.length) {
+            state.parties = data.parties.map((p) => ({
+              id: uid(),
+              role: p.role || "Bên bán",
+              fullName: p.fullName || "",
+              dob: normalizeDate(p.dob || ""),
+              idNumber: p.idNumber || "",
+              issueDate: normalizeDate(p.issueDate || ""),
+              issuePlace: p.issuePlace || "",
+              address: p.address || ""
+            }));
+            renderParties();
+          }
+
+          if (data.land) {
+            $("#landSheet").value = data.land.sheet || "";
+            $("#landParcel").value = data.land.parcel || "";
+            $("#landArea").value = data.land.area || "";
+            $("#landPurpose").value = data.land.purpose || "";
+            $("#gcnNumber").value = data.land.gcnNumber || "";
+            $("#gcnDate").value = normalizeDate(data.land.gcnDate || "");
+            $("#landAddress").value = data.land.address || "";
+            $("#txPrice").value = data.land.price || "";
+          }
+
+          setStatus(statusMsg, "Đã đọc xong thông tin. Vui lòng đối chiếu ở mục 2 & 3.", "ok");
+        } catch (err) {
+          setStatus(statusMsg, "Không đọc được tự động: " + err.message, "error");
+        }
+      });
+
+      confirmCheck.addEventListener("change", () => {
+        btnExport.disabled = !confirmCheck.checked;
+      });
+
+      $("#btnExport").addEventListener("click", () => {
+        if (!confirmCheck.checked) return;
+
+        const lines = [
+          "THÔNG TIN HỒ SƠ CHUYỂN NHƯỢNG / GIAO DỊCH ĐẤT ĐAI",
+          "==================================================",
+          "",
+          "I. DANH SÁCH CÁC BÊN"
+        ];
+
+        state.parties.forEach((p, i) => {
+          lines.push(
+            `${i + 1}. [${p.role}] ${p.fullName || "(chưa nhập)"}`,
+            `   - Ngày sinh: ${p.dob || ""} | CCCD: ${p.idNumber || ""}`,
+            `   - Ngày cấp: ${p.issueDate || ""} | Nơi cấp: ${p.issuePlace || ""}`,
+            `   - Nơi thường trú: ${p.address || ""}`
+          );
+        });
+
+        lines.push(
+          "",
+          "II. THÔNG TIN THỬA ĐẤT & GIAO DỊCH",
+          `- Tờ bản đồ số: ${$("#landSheet").value} | Thửa số: ${$("#landParcel").value} | Diện tích: ${$("#landArea").value} m2`,
+          `- Mục đích sử dụng: ${$("#landPurpose").value}`,
+          `- Số GCN: ${$("#gcnNumber").value} | Ngày cấp: ${$("#gcnDate").value}`,
+          `- Địa chỉ thửa đất: ${$("#landAddress").value}`,
+          `- Giá trị giao dịch: ${$("#txPrice").value}`,
+          `- Ghi chú: ${$("#txNote").value}`
+        );
+
+        const htmlDoc = `
+          <html xmlns:o="urn:schemas-microsoft-com:office:office"
+                xmlns:w="urn:schemas-microsoft-com:office:word"
+                xmlns="http://www.w3.org/TR/REC-html40">
+          <head><meta charset="utf-8"><title>Ho so</title></head>
+          <body style="font-family:'Times New Roman',serif;font-size:13pt;line-height:1.5;">
+            ${lines.map((l) => `<p style="margin:2px 0;">${escapeXml(l) || "&nbsp;"}</p>`).join("")}
+          </body>
+          </html>
+        `;
+
+        const blob = new Blob(["\ufeff", htmlDoc], { type: "application/msword;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        const stamp = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = `ho-so-dat-dai-${stamp}.doc`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+
+        setStatus(exportMsg, "Đã xuất hồ sơ thành công.", "ok");
+      });
+
+      renderParties();
+    })();
+  </script>
+</body>
+</html>
