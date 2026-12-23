@@ -175,10 +175,6 @@ function check(){
       if((p.nc||'').trim()&&!parseDMY(p.nc))w.push(`Ngày cấp sai dd/mm/yyyy: ${ROLES[role]} #${i+1}`);
     });
   }
-  if(!/^\d{12}$/.test((p.cccd||'').trim()))w.push(`Số CCCD/Căn cước không đủ 12 chữ số: Vợ/chồng bên B #${i+1}`);
-    if((p.ns||'').trim()&&!parseDMY(p.ns))w.push(`Ngày sinh sai dd/mm/yyyy: Vợ/chồng bên B #${i+1}`);
-    if((p.nc||'').trim()&&!parseDMY(p.nc))w.push(`Ngày cấp sai dd/mm/yyyy: Vợ/chồng bên B #${i+1}`);
-  });
   const aCCCDs=new Set((roleLists.a||[]).map(p=>(p.cccd||'').trim()).filter(Boolean));
   const bCCCDs=new Set((roleLists.b||[]).map(p=>(p.cccd||'').trim()).filter(Boolean));
   for(const c of aCCCDs)if(bCCCDs.has(c))w.push('Bên A và bên B đang có trùng số CCCD/Căn cước: '+c);
