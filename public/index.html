@@ -78,7 +78,7 @@ function applyTabState(tab){
   const h1=document.querySelector('h1');
   if(h1)h1.textContent=cfg.title;
   const note=$('docTabNote');
-  if(note)note.innerHTML=`Hồ sơ hiện tại: <b>${cfg.label}</b> (đã tách bộ nhớ &amp; cấu hình riêng để tùy biến dần).`;
+  if(note)note.innerHTML=`Hồ sơ hiện tại: <b>${cfg.label}</b> — Mẫu xuất: <b>${cfg.docName}</b> (Bên A: <i>${cfg.roleA}</i> | Bên B: <i>${cfg.roleB}</i>).`;
   if(snap&&snap.roleLists){
     roleLists=JSON.parse(JSON.stringify(snap.roleLists));
   }else{
@@ -462,10 +462,13 @@ if(!hasPoa){
 let _docXml=new XMLSerializer().serializeToString(x);
 if(activeTab==='gift'){
   _docXml=_docXml
-    .replace(/HỢP ĐỒNG CHUYỂN NHƯỢNG QUYỀN SỬ DỤNG ĐẤT/g,'HỢP ĐỒNG TẶNG CHO QUYỀN SỬ DỤNG ĐẤT')
-    .replace(/Bên chuyển nhượng/g,'Bên tặng cho')
-    .replace(/Bên nhận chuyển nhượng/g,'Bên nhận tặng cho')
-    .replace(/chuyển nhượng quyền sử dụng đất/g,'tặng cho quyền sử dụng đất');
+    .replace(/HỢP ĐỒNG CHUYỂN NHƯỢNG QUYỀN SỬ DỤNG ĐẤT/gi,'HỢP ĐỒNG TẶNG CHO QUYỀN SỬ DỤNG ĐẤT')
+    .replace(/Bên nhận chuyển nhượng/gi,'Bên nhận tặng cho')
+    .replace(/Bên chuyển nhượng/gi,'Bên tặng cho')
+    .replace(/nhận chuyển nhượng/gi,'nhận tặng cho')
+    .replace(/chuyển nhượng quyền sử dụng đất/gi,'tặng cho quyền sử dụng đất')
+    .replace(/Phần đất chuyển nhượng/gi,'Phần đất tặng cho')
+    .replace(/chuyển nhượng/gi,'tặng cho');
 }
 z.file('word/document.xml',_docXml);
 const data=await z.generateAsync({type:'blob',compression:'DEFLATE'}),filename=((DOC_TABS[activeTab]&&DOC_TABS[activeTab].prefix)||'Ho_so_')+(v.b_ten||'ben_B')+'_'+(v.thua||'')+'.docx'.replace(/[\s\/\\]+/g,'_');
