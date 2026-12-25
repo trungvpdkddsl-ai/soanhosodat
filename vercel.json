@@ -1,12 +1,7 @@
 {
-  "rewrites": [
-    {
-      "source": "/api/(.*)",
-      "destination": "/api/$1"
-    },
-    {
-      "source": "/(.*)",
-      "destination": "/public/index.html"
+  "functions": {
+    "api/read.js": {
+      "maxDuration": 60
     }
-  ]
+  }
 }
