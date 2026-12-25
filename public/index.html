@@ -158,6 +158,100 @@ function autoIssuePlace(ncStr){
   if(val>=20181010)return {loai:'CCCD',noi:'Cục Cảnh sát quản lý hành chính về trật tự xã hội'};
   return {loai:'CCCD',noi:'Cục Cảnh sát đăng ký, quản lý cư trú và dữ liệu quốc gia về dân cư'};
 }
+
+window.__splitDocs = window.__splitDocs || [];
+window.__activeSplitKey = window.__activeSplitKey || 'contract';
+function extractSplitSectionsFromXml(docXml){
+  const parser = new DOMParser();
+  const xmlDoc = parser.parseFromString(docXml, 'application/xml');
+  const body = xmlDoc.getElementsByTagNameNS('http://schemas.openxmlformats.org/wordprocessingml/2006/main','body')[0];
+  const sections = [
+    {key:'contract', label:'1. Hợp đồng', lines:[]},
+    {key:'commit', label:'2. Cam kết', lines:[]},
+    {key:'poa', label:'3. Giấy ủy quyền', lines:[]},
+    {key:'tncn', label:'4. Tờ khai TNCN', lines:[]},
+    {key:'lptb', label:'5. Tờ khai LPTB', lines:[]},
+    {key:'pnn', label:'6. Thuế PNN', lines:[]},
+    {key:'reg', label:'7. Đơn biến động', lines:[]}
+  ];
+  if(!body) return sections;
+  let cur = 'contract';
+  const mapByKey = Object.fromEntries(sections.map(s=>[s.key,s]));
+  for(const el of Array.from(body.children)){
+    const txt = (el.textContent||'').replace(/\s+/g,' ').trim();
+    if(!txt) continue;
+    if(/VĂN BẢN CAM KẾT/i.test(txt)) cur='commit';
+    else if(/^GIẤY ỦY QUYỀN$/i.test(txt)) cur='poa';
+    else if(/^TỜ KHAI THUẾ THU NHẬP CÁ NHÂN$/i.test(txt)||/03\/BĐS-TNCN/i.test(txt)) cur='tncn';
+    else if(/TỜ KHAI LỆ PHÍ TRƯỚC BẠ/i.test(txt)) cur='lptb';
+    else if(/TỜ KHAI THUẾ SỬ DỤNG ĐẤT PHI NÔNG NGHIỆP/i.test(txt)) cur='pnn';
+    else if(/ĐƠN ĐĂNG KÝ BIẾN ĐỘNG/i.test(txt)) cur='reg';
+    mapByKey[cur].lines.push(txt);
+  }
+  return sections;
+}
+function buildMinimalDocxBlob(text){
+  const esc = s => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const paras = String(text||'').split(/\n+/).map(line =>
+    `<w:p><w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:sz w:val="26"/></w:rPr><w:t xml:space="preserve">${esc(line)}</w:t></w:r></w:p>`
+  ).join('');
+  const docXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${paras}</w:body></w:document>`;
+  const z = new JSZip();
+  z.file('[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.documentml.main+xml"/></Types>');
+  z.folder('_rels').file('.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+  z.folder('word').file('document.xml', docXml);
+  return z.generateAsync({type:'blob',compression:'DEFLATE'});
+}
+function renderSplitPanel(sections){
+  let panel = $('splitDocPanel');
+  if(!panel){
+    panel = document.createElement('section');
+    panel.id = 'splitDocPanel';
+    panel.className = 'split-panel';
+    const mainEl = document.querySelector('main') || document.body;
+    mainEl.append(panel);
+  }
+  const activeKey = window.__activeSplitKey || 'contract';
+  const currentSec = sections.find(s=>s.key===activeKey) || sections[0];
+  panel.innerHTML = `
+    <h2>Tách văn bản, xem trước &amp; chỉnh sửa trực tiếp (0 token API)</h2>
+    <div class="split-tabs" id="splitTabs"></div>
+    <textarea class="split-editor" id="splitEditor"></textarea>
+    <div class="split-actions">
+      <button type="button" id="btnDlPartDocx">Tải phần đang chọn (.docx)</button>
+      <button type="button" id="btnCopyPart">Sao chép nội dung</button>
+      <button type="button" id="btnResetPart">Khôi phục bản gốc</button>
+    </div>
+  `;
+  const tabsEl = panel.querySelector('#splitTabs');
+  const editorEl = panel.querySelector('#splitEditor');
+  sections.forEach(sec=>{
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'split-tab' + (sec.key===currentSec.key?' active':'');
+    b.textContent = sec.label;
+    b.onclick = ()=>{ window.__activeSplitKey = sec.key; renderSplitPanel(sections); };
+    tabsEl.append(b);
+  });
+  editorEl.value = currentSec.text;
+  editorEl.oninput = ()=>{ currentSec.text = editorEl.value; };
+  panel.querySelector('#btnDlPartDocx').onclick = async ()=>{
+    const blob = await buildMinimalDocxBlob(editorEl.value);
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = currentSec.key + '_' + (activeTab||'doc') + '.docx';
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href), 1500);
+  };
+  panel.querySelector('#btnCopyPart').onclick = async ()=>{
+    try{ await navigator.clipboard.writeText(editorEl.value); alert('Đã sao chép!'); }catch(e){}
+  };
+  panel.querySelector('#btnResetPart').onclick = ()=>{
+    currentSec.text = currentSec.origText;
+    editorEl.value = currentSec.origText;
+  };
+}
+
 function makeFieldEl(name,label,area,value,onChange){
   const lbl=document.createElement('label');lbl.textContent=label;
   let inp;
