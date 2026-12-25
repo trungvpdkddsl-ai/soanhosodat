@@ -251,6 +251,23 @@ function renderSplitPanel(sections){
     editorEl.value = currentSec.origText;
   };
 }
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  try {
+    if (typeof TPL === 'string' && typeof JSZip !== 'undefined' && typeof extractSplitSectionsFromXml === 'function') {
+      const bin = atob(TPL.replace(/\s+/g, ''));
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      JSZip.loadAsync(arr).then(z => z.file('word/document.xml').async('string')).then(xml => {
+        const secs = extractSplitSectionsFromXml(xml).map(s => ({...s, text: s.lines.join('\n'), origText: s.lines.join('\n')}));
+        window.__splitDocs = secs;
+        renderSplitPanel(secs);
+      }).catch(() => {});
+    }
+  } catch (_e) {}
+});
+
 
 function makeFieldEl(name,label,area,value,onChange){
   const lbl=document.createElement('label');lbl.textContent=label;
@@ -493,8 +510,8 @@ function renderLandAndSign(){
   sRel.innerHTML='<h2>Mối quan hệ tặng cho (ghi vào hợp đồng)</h2>';
   const relState=window.__giftRelState=window.__giftRelState||{preset:'vo_chong',a_rel:'Quan hệ với bên nhận tặng cho là chồng',b_rel:'Quan hệ với bên tặng cho là vợ'};
   const rg=document.createElement('div');rg.className='g';
-  const relLbl=document.createElement('label');relLbl.textContent='Chọn nhanh mối quan hệ';
-  const relSel=document.createElement('select');relSel.id='gift_rel_preset';
+  const giftRelLbl=document.createElement('label');giftRelLbl.textContent='Chọn nhanh mối quan hệ';
+  const giftRelSel=document.createElement('select');giftRelSel.id='gift_rel_preset';
   [
     ['vo_chong','Vợ – Chồng (Bên A: chồng / Bên B: vợ)','Quan hệ với bên nhận tặng cho là chồng','Quan hệ với bên tặng cho là vợ'],
     ['chong_vo','Chồng – Vợ (Bên A: vợ / Bên B: chồng)','Quan hệ với bên nhận tặng cho là vợ','Quan hệ với bên tặng cho là chồng'],
@@ -503,10 +520,10 @@ function renderLandAndSign(){
     ['con_bo','Con đẻ – Bố đẻ','Quan hệ với bên nhận tặng cho là con đẻ','Quan hệ với bên tặng cho là bố đẻ'],
     ['con_me','Con đẻ – Mẹ đẻ','Quan hệ với bên nhận tặng cho là con đẻ','Quan hệ với bên tặng cho là mẹ đẻ']
   ].forEach(([val,txt,ar,br])=>{
-    const opt=new Option(txt,val);opt.dataset.a=ar;opt.dataset.b=br;relSel.append(opt);
+    const opt=new Option(txt,val);opt.dataset.a=ar;opt.dataset.b=br;giftRelSel.append(opt);
   });
-  relSel.value=relState.preset||'vo_chong';
-  relLbl.append(relSel);rg.append(relLbl);
+  giftRelSel.value=relState.preset||'vo_chong';
+  giftRelLbl.append(giftRelSel);rg.append(giftRelLbl);
   const relAInp=document.createElement('input');relAInp.id='gift_rel_a';relAInp.value=relState.a_rel||'';
   const relALbl=document.createElement('label');relALbl.textContent='Dòng ghi cho Bên A';relALbl.append(relAInp);rg.append(relALbl);
   const relBInp=document.createElement('input');relBInp.id='gift_rel_b';relBInp.value=relState.b_rel||'';
@@ -517,7 +534,7 @@ function renderLandAndSign(){
     if(opt){relState.a_rel=opt.dataset.a;relState.b_rel=opt.dataset.b;relAInp.value=relState.a_rel;relBInp.value=relState.b_rel;}
     $('ok').checked=false;check();
   };
-  relSel.onchange=syncRel;
+  giftRelSel.onchange=syncRel;
   relAInp.oninput=()=>{relState.a_rel=relAInp.value;$('ok').checked=false;check();};
   relBInp.oninput=()=>{relState.b_rel=relBInp.value;$('ok').checked=false;check();};
   sRel.append(rg);root.append(sRel);
